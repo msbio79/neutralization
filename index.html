@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>중화반응 시뮬레이션</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- 왼쪽 사이드바 메뉴 -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h1 class="logo">중화반응 <span>Neutralization</span></h1>
+        <div class="header-controls">
+          <!-- 테마 토글 버튼 -->
+          <button id="theme-toggle" class="icon-btn" aria-label="테마 변경" title="다크/라이트 모드">
+            <svg class="sun-icon" viewBox="0 0 24 24" width="24" height="24">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg class="moon-icon" viewBox="0 0 24 24" width="24" height="24" style="display:none;">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+          <!-- 사이드바 접기 버튼 -->
+          <button id="sidebar-close" class="icon-btn" aria-label="메뉴 접기" title="메뉴 접기">
+            <svg viewBox="0 0 24 24" width="24" height="24">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+      
+      <div class="sidebar-content">
+        <!-- 1. 시뮬레이션 설정 -->
+        <section class="menu-section">
+          <h2>용액 물질 설정</h2>
+          <div class="control-group" style="display: flex; flex-direction: column; gap: 8px;">
+            <div>
+              <label for="acid-type" style="display: block; margin-bottom: 4px; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary);">산(Acid) 선택</label>
+              <select id="acid-type" class="custom-select" style="width: 100%;">
+                <option value="HCl" selected>염산 (HCl - 1가)</option>
+                <option value="HNO3">질산 (HNO₃ - 1가)</option>
+                <option value="CH3COOH">아세트산 (CH₃COOH - 1가)</option>
+                <option value="H2SO4">황산 (H₂SO₄ - 2가)</option>
+                <option value="H3PO4">인산 (H₃PO₄ - 3가)</option>
+              </select>
+            </div>
+            <div style="margin-top: 6px;">
+              <label for="base-type" style="display: block; margin-bottom: 4px; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary);">염기(Base) 선택</label>
+              <select id="base-type" class="custom-select" style="width: 100%;">
+                <option value="NaOH" selected>수산화 나트륨 (NaOH - 1가)</option>
+                <option value="KOH">수산화 칼륨 (KOH - 1가)</option>
+                <option value="NH4OH">암모니아수 (NH₄OH - 1가)</option>
+                <option value="CaOH2">수산화 칼슘 (Ca(OH)₂ - 2가)</option>
+                <option value="BaOH2">수산화 바륨 (Ba(OH)₂ - 2가)</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. 시뮬레이션 제어 (움직임 실행/멈춤, 초기화) -->
+        <section class="menu-section">
+          <h2>시뮬레이션 제어</h2>
+          <div class="step-indicator">
+            <p id="step-description">화면 상단의 스포이트 피펫을 직접 터치(클릭)하여 이온 용액을 주입해보세요. 아래 실행/멈춤 버튼으로 이온의 물리 움직임을 제어할 수 있습니다.</p>
+          </div>
+          
+          <div class="simulation-controls">
+            <div class="primary-controls-single">
+              <button id="btn-play" class="btn-control play-btn" title="움직임 실행/일시정지" style="width: 100%; display: flex; gap: 8px; justify-content: center; align-items: center;">
+                <span class="btn-text">움직임 멈춤</span>
+                <svg class="play-icon" viewBox="0 0 24 24" width="20" height="20" style="display:none;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <svg class="pause-icon" viewBox="0 0 24 24" width="20" height="20"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+              </button>
+            </div>
+            <div class="secondary-controls">
+              <button id="btn-reset" class="btn btn-reset">비커 비우기 (초기화)</button>
+            </div>
+            
+            <!-- 이온 직접 집기 & 필기 모드 버튼식 UI 디자인 적용 -->
+            <div class="mode-buttons-container" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+              <button id="btn-mode-grab" class="btn-mode-toggle" title="이온을 마우스로 집어서 직접 던지고 배치합니다.">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v5m0 0V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v7m0 0V5a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v6m0 0V9a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v10a7 7 0 0 0 7 7h3a7 7 0 0 0 7-7v-3a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2"></path>
+                </svg>
+                <span>이온 직접 집기</span>
+              </button>
+              <button id="btn-mode-draw" class="btn-mode-toggle" title="화면 위에 판서/필기를 그립니다.">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+                <span>필기 모드</span>
+              </button>
+            </div>
+            
+            <input type="checkbox" id="grab-mode-switch" style="display: none;">
+
+            <!-- 물 분자 생성(중화반응) 활성화 토글 -->
+            <div class="control-row-toggle" style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; border-top: 1px dotted var(--border-color); padding-top: 10px;">
+              <span class="info-label" style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary); cursor: pointer;" onclick="document.getElementById('neutralization-toggle').click()">물 분자 생성 (중화반응)</span>
+              <label class="switch">
+                <input type="checkbox" id="neutralization-toggle" checked>
+                <span class="slider round"></span>
+              </label>
+            </div>
+
+            <!-- 물 분자 입자 시각화 표시 여부 토글 -->
+            <div class="control-row-toggle" id="water-visible-row" style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px dotted var(--border-color); transition: opacity 0.25s ease;">
+              <span class="info-label" style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary); cursor: pointer;" onclick="document.getElementById('water-visible-toggle').click()">물 분자 표시</span>
+              <label class="switch">
+                <input type="checkbox" id="water-visible-toggle" checked>
+                <span class="slider round"></span>
+              </label>
+            </div>
+
+            <!-- 구경꾼 이온 강조 표시 토글 추가 -->
+            <div class="control-row-toggle" style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px dotted var(--border-color);">
+              <span class="info-label" style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary); cursor: pointer;" onclick="document.getElementById('spectator-toggle').click()">구경꾼 이온 강조 표기</span>
+              <label class="switch">
+                <input type="checkbox" id="spectator-toggle">
+                <span class="slider round"></span>
+              </label>
+            </div>
+
+            <!-- 구경꾼 이온 숨기기 토글 추가 -->
+            <div class="control-row-toggle" id="spectator-hide-row" style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px dotted var(--border-color); transition: opacity 0.25s ease;">
+              <span class="info-label" style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary); cursor: pointer;" onclick="document.getElementById('spectator-hide-toggle').click()">구경꾼 이온 숨기기</span>
+              <label class="switch">
+                <input type="checkbox" id="spectator-hide-toggle">
+                <span class="slider round"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. 필기/그리기 도구 -->
+        <section class="menu-section">
+          <h2>그리기 및 필기</h2>
+          <!-- JS 백그라운드 참조 보존을 위한 히든 처리 -->
+          <div class="drawing-toggle-container" style="display: none;">
+            <label class="switch-label" for="draw-mode-switch">필기 모드 활성화</label>
+            <label class="switch">
+              <input type="checkbox" id="draw-mode-switch">
+              <span class="slider round"></span>
+            </label>
+          </div>
+          
+          <div class="drawing-tools" id="drawing-tools-panel">
+            <!-- 브러시 색상 -->
+            <div class="tool-subgroup" id="brush-color-group" style="opacity: 0.5; pointer-events: none; transition: opacity 0.25s ease;">
+              <span class="subgroup-title">펜 색상</span>
+              <div class="color-palette">
+                <button class="color-btn active" data-color="auto" title="기본 대비색" style="background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);"></button>
+                <button class="color-btn" data-color="#ff4757" title="빨간색" style="background-color: #ff4757;"></button>
+                <button class="color-btn" data-color="#2ed573" title="초록색" style="background-color: #2ed573;"></button>
+                <button class="color-btn" data-color="#1e90ff" title="파란색" style="background-color: #1e90ff;"></button>
+                <button class="color-btn" data-color="#ffa502" title="노란색" style="background-color: #ffa502;"></button>
+              </div>
+            </div>
+            <!-- 브러시 굵기 -->
+            <div class="tool-subgroup" id="brush-size-group" style="opacity: 0.5; pointer-events: none; transition: opacity 0.25s ease;">
+              <span class="subgroup-title">펜 굵기 (<span id="brush-size-val">5</span>px)</span>
+              <input type="range" id="brush-size" min="2" max="20" value="5" class="custom-range">
+            </div>
+            <!-- 지우개 및 지우기 -->
+            <div class="tool-actions">
+              <button id="btn-eraser" class="btn btn-tool" title="지우개 모드" style="font-weight: bold;">지우개</button>
+              <button id="btn-clear-drawings" class="btn btn-tool btn-danger" title="모든 필기 지우기" style="font-weight: bold;">모든 필기 지우기</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+
+    <!-- 사이드바 열기 플로팅 버튼 (사이드바 접혔을 때 좌측 상단에 노출됨) -->
+    <button id="sidebar-open" class="floating-btn open-sidebar-btn" aria-label="메뉴 열기" title="메뉴 열기" style="display: none;">
+      <svg viewBox="0 0 24 24" width="24" height="24">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+
+    <!-- 오른쪽 캔버스 영역 -->
+    <main class="canvas-area">
+      <!-- 캔버스 실시간 수용액 통합 분석 대시보드 (통합 완료) -->
+      <button id="compare-show-btn" class="control-btn" style="display: none; position: absolute; top: 24px; right: 24px; z-index: 99; width: auto; height: 38px; padding: 0 14px; border-radius: 20px; font-family: inherit; font-size: 0.8rem; font-weight: 700; background-color: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-primary); box-shadow: 0 4px 12px var(--shadow-color);" title="수용액 상태 분석 창 보이기">
+        📊 분석 창 보이기
+      </button>
+
+      <div id="canvas-ion-compare" class="floating-compare-panel">
+        <div class="compare-header" style="display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+            <div class="compare-title" style="border-bottom: none; padding-bottom: 0;">수용액 상태 분석</div>
+            <div class="compare-badges" style="display: flex; gap: 6px;">
+              <span id="canvas-solution-status" class="status-badge status-neutral" style="font-size: 0.75rem; padding: 4px 10px; font-weight: 700; border-radius: 20px;">중성</span>
+            </div>
+          </div>
+          <!-- 신규 추가: 배율 조절 및 감추기 단추 그룹 -->
+          <div class="compare-controls-bar" style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: 2px;">
+            <div style="display: flex; gap: 4px; align-items: center;">
+              <span style="font-size: 0.65rem; font-weight: 700; color: var(--text-secondary); margin-right: 4px;">배율:</span>
+              <button class="btn-scale active" data-scale="1.0" style="padding: 3px 6px; font-size: 0.68rem; font-weight: 700; border-radius: 4px; border: 1px solid var(--border-color); background-color: var(--bg-tertiary); color: var(--text-primary); cursor: pointer; transition: all 0.15s;">100%</button>
+              <button class="btn-scale" data-scale="1.5" style="padding: 3px 6px; font-size: 0.68rem; font-weight: 700; border-radius: 4px; border: 1px solid var(--border-color); background-color: var(--bg-tertiary); color: var(--text-primary); cursor: pointer; transition: all 0.15s;">150%</button>
+              <button class="btn-scale" data-scale="2.0" style="padding: 3px 6px; font-size: 0.68rem; font-weight: 700; border-radius: 4px; border: 1px solid var(--border-color); background-color: var(--bg-tertiary); color: var(--text-primary); cursor: pointer; transition: all 0.15s;">200%</button>
+              <button class="btn-scale" data-scale="3.0" style="padding: 3px 6px; font-size: 0.68rem; font-weight: 700; border-radius: 4px; border: 1px solid var(--border-color); background-color: var(--bg-tertiary); color: var(--text-primary); cursor: pointer; transition: all 0.15s;">300%</button>
+            </div>
+            <button id="compare-hide-btn" style="padding: 3px 8px; font-size: 0.68rem; font-weight: 700; border-radius: 4px; border: 1px solid rgba(255, 71, 87, 0.2); background-color: rgba(255, 71, 87, 0.1); color: var(--acid-color); cursor: pointer; transition: all 0.15s;">감추기</button>
+          </div>
+        </div>
+        
+        <div id="compare-result" class="compare-result-box compare-neutral" style="margin-top: 6px;">
+          수소 이온과 수산화 이온 수가 같습니다. (중성)
+        </div>
+
+        <div class="compare-row h-row" style="margin-top: 4px;">
+          <span class="compare-tag ion-h">수소 이온 (H⁺)</span>
+          <span id="canvas-count-H" class="compare-val">0</span>
+        </div>
+        <div class="compare-row oh-row">
+          <span class="compare-tag ion-oh">수산화 이온 (OH⁻)</span>
+          <span id="canvas-count-OH" class="compare-val">0</span>
+        </div>
+
+        <!-- 기타 수용액 속 이온들 분석 그리드 영역 추가 -->
+        <div class="canvas-ion-grid-container" style="border-top: 1px solid var(--border-color); padding-top: 8px; margin-top: 4px;">
+          <span class="subgroup-title" style="display: block; font-size: 0.7rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">존재하는 이온 목록</span>
+          <div id="canvas-ion-grid" class="ion-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;">
+            <!-- 존재하는 이온 카드가 동적으로 기입됨 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 시뮬레이션 메인 캔버스 -->
+      <canvas id="sim-canvas"></canvas>
+      
+      <!-- 캔버스 모드 상태 표시 (필기 중일 때 상단에 플로팅 뱃지로 표시) -->
+      <div id="canvas-mode-badge" class="mode-badge">
+        <span class="badge-dot"></span>
+        <span class="badge-text">관찰/이동 모드</span>
+      </div>
+
+      <!-- 캔버스 조작 플로팅 컨트롤 (우측 하단) -->
+      <div class="canvas-controls">
+        <button id="canvas-draw-toggle-btn" class="control-btn" title="그리기 모드 전환">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+        </button>
+        <button id="canvas-zoom-in" class="control-btn" title="확대">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <line x1="11" y1="8" x2="11" y2="14"></line>
+            <line x1="8" y1="11" x2="14" y2="11"></line>
+          </svg>
+        </button>
+        <button id="canvas-zoom-out" class="control-btn" title="축소">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <line x1="8" y1="11" x2="14" y2="11"></line>
+          </svg>
+        </button>
+        <button id="canvas-reset" class="control-btn" title="화면 맞춤">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h6v6"></path>
+            <path d="M9 21H3v-6"></path>
+            <path d="M21 3l-7 7"></path>
+            <path d="M3 21l7-7"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 플로팅 시뮬레이션 제어기 (사이드바 접힘 시 캔버스 하단에 표시) - 움직임 및 필기 모드 제어 통합 -->
+      <div id="floating-sim-controls" class="floating-controls-panel" style="display: none;">
+        <button id="float-btn-play" class="btn-control play-btn" title="움직임 실행/일시정지" style="display: flex; gap: 6px; padding: 0 16px; width: auto; font-family: inherit; font-size: 0.85rem; font-weight: 600;">
+          <span class="btn-text">움직임 멈춤</span>
+          <svg class="play-icon" viewBox="0 0 24 24" width="16" height="16" style="display:none;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          <svg class="pause-icon" viewBox="0 0 24 24" width="16" height="16"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+        </button>
+        <button id="float-btn-reset" class="btn btn-reset-small" title="비커 비우기">비커 비우기</button>
+        
+        <div class="divider"></div>
+        
+        <!-- 중앙 하단 필기 제어단 추가 -->
+        <button id="float-btn-draw-toggle" class="btn-control" title="필기 모드 켜기/끄기" style="display: flex; justify-content: center; align-items: center;">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+        </button>
+        <!-- 이온 직접 집기 플로팅 버튼 추가 -->
+        <button id="float-btn-grab" class="btn-control" title="이온 직접 집기" style="display: flex; justify-content: center; align-items: center; width: 38px; height: 38px;">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v5m0 0V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v7m0 0V5a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v6m0 0V9a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v10a7 7 0 0 0 7 7h3a7 7 0 0 0 7-7v-3a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2"></path>
+          </svg>
+        </button>
+        <!-- 필기 모드 온 시 캔버스에서 직접 컬러를 변경하는 미니 팔레트 추가 -->
+        <div id="float-color-palette" class="color-palette" style="display: none; gap: 6px; align-items: center; background-color: var(--bg-tertiary); border: 1px solid var(--border-color); padding: 4px 8px; border-radius: 20px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);">
+          <button class="float-color-btn active" data-color="auto" title="기본 대비색" style="background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red); width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border-color); cursor: pointer;"></button>
+          <button class="float-color-btn" data-color="#ff4757" title="빨간색" style="background-color: #ff4757; width: 22px; height: 22px; border-radius: 50%; border: none; cursor: pointer;"></button>
+          <button class="float-color-btn" data-color="#2ed573" title="초록색" style="background-color: #2ed573; width: 22px; height: 22px; border-radius: 50%; border: none; cursor: pointer;"></button>
+          <button class="float-color-btn" data-color="#1e90ff" title="파란색" style="background-color: #1e90ff; width: 22px; height: 22px; border-radius: 50%; border: none; cursor: pointer;"></button>
+          <button class="float-color-btn" data-color="#ffa502" title="노란색" style="background-color: #ffa502; width: 22px; height: 22px; border-radius: 50%; border: none; cursor: pointer;"></button>
+        </div>
+        <button id="float-btn-eraser" class="btn-control float-eraser-btn" title="지우개 모드" style="display: none; justify-content: center; align-items: center;">지우개</button>
+        <button id="float-btn-clear" class="btn btn-reset-small float-clear-btn" title="모든 필기 지우기" style="display: none;">모든 필기 지우기</button>
+      </div>
+
+      <!-- 상단 액성 / 반응 단계 간편 상태바 (사이드바 접힘 시 정보 획득 지원) - 단계 정보는 제거하고 정보 바만 유지 -->
+      <div id="floating-info-bar" class="floating-info-bar" style="display: none;">
+        <span id="float-solution-status" class="status-badge status-neutral">중성</span>
+        <span id="float-solution-temp" class="temp-badge">25.0 °C</span>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
