@@ -289,38 +289,45 @@
 
       <!-- 플로팅 시뮬레이션 제어기 (사이드바 접힘 시 캔버스 하단에 표시) - 움직임 및 필기 모드 제어 통합 -->
       <div id="floating-sim-controls" class="floating-controls-panel" style="display: none;">
-        <button id="float-btn-play" class="btn-control play-btn" title="움직임 실행/일시정지" style="display: flex; gap: 6px; padding: 0 16px; width: auto; font-family: inherit; font-size: 0.85rem; font-weight: 600;">
-          <span class="btn-text">움직임 멈춤</span>
-          <svg class="play-icon" viewBox="0 0 24 24" width="16" height="16" style="display:none;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-          <svg class="pause-icon" viewBox="0 0 24 24" width="16" height="16"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
-        </button>
-        <button id="float-btn-reset" class="btn btn-reset-small" title="비커 비우기">비커 비우기</button>
-        
-        <div class="divider"></div>
-        
-        <!-- 중앙 하단 필기 제어단 추가 -->
-        <button id="float-btn-draw-toggle" class="btn-control" title="필기 모드 켜기/끄기" style="display: flex; justify-content: center; align-items: center;">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 20h9"></path>
-            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-          </svg>
-        </button>
-        <!-- 이온 직접 집기 플로팅 버튼 추가 -->
-        <button id="float-btn-grab" class="btn-control" title="이온 직접 집기" style="display: flex; justify-content: center; align-items: center; width: 38px; height: 38px;">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v5m0 0V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v7m0 0V5a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v6m0 0V9a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v10a7 7 0 0 0 7 7h3a7 7 0 0 0 7-7v-3a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2"></path>
-          </svg>
-        </button>
-        <!-- 필기 모드 온 시 캔버스에서 직접 컬러를 변경하는 미니 팔레트 추가 -->
-        <div id="float-color-palette" class="color-palette" style="display: none; gap: 6px; align-items: center; background-color: var(--bg-tertiary); border: 1px solid var(--border-color); padding: 4px 8px; border-radius: 20px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);">
-          <button class="float-color-btn active" data-color="auto" title="기본 대비색" style="background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red); width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border-color); cursor: pointer;"></button>
-          <button class="float-color-btn" data-color="#ff4757" title="빨간색" style="background-color: #ff4757; width: 22px; height: 22px; border-radius: 50%; border: none; cursor: pointer;"></button>
-          <button class="float-color-btn" data-color="#2ed573" title="초록색" style="background-color: #2ed573; width: 22px; height: 22px; border-radius: 50%; border: none; cursor: pointer;"></button>
-          <button class="float-color-btn" data-color="#1e90ff" title="파란색" style="background-color: #1e90ff; width: 22px; height: 22px; border-radius: 50%; border: none; cursor: pointer;"></button>
-          <button class="float-color-btn" data-color="#ffa502" title="노란색" style="background-color: #ffa502; width: 22px; height: 22px; border-radius: 50%; border: none; cursor: pointer;"></button>
+        <!-- 상단 행: 시뮬레이션 제어 및 메인 모드 선택 -->
+        <div class="floating-controls-row sim-row">
+          <button id="float-btn-play" class="btn-control play-btn" title="움직임 실행/일시정지" style="display: flex; gap: 6px; padding: 0 16px; width: auto; font-family: inherit; font-size: 0.85rem; font-weight: 600;">
+            <span class="btn-text">움직임 멈춤</span>
+            <svg class="play-icon" viewBox="0 0 24 24" width="16" height="16" style="display:none;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <svg class="pause-icon" viewBox="0 0 24 24" width="16" height="16"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+          </button>
+          <button id="float-btn-reset" class="btn btn-reset-small" title="비커 비우기">비커 비우기</button>
+          
+          <div class="divider"></div>
+          
+          <!-- 이온 직접 집기 플로팅 버튼 추가 -->
+          <button id="float-btn-grab" class="btn-control" title="이온 직접 집기" style="display: flex; justify-content: center; align-items: center; width: 38px; height: 38px;">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v5m0 0V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v7m0 0V5a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v6m0 0V9a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v10a7 7 0 0 0 7 7h3a7 7 0 0 0 7-7v-3a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2"></path>
+            </svg>
+          </button>
+          <!-- 중앙 하단 필기 제어단 추가 -->
+          <button id="float-btn-draw-toggle" class="btn-control" title="필기 모드 켜기/끄기" style="display: flex; justify-content: center; align-items: center;">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+          </button>
         </div>
-        <button id="float-btn-eraser" class="btn-control float-eraser-btn" title="지우개 모드" style="display: none; justify-content: center; align-items: center;">지우개</button>
-        <button id="float-btn-clear" class="btn btn-reset-small float-clear-btn" title="모든 필기 지우기" style="display: none;">모든 필기 지우기</button>
+        
+        <!-- 하단 행: 필기 도구 세부 제어 (필기모드 또는 지우개모드 활성 시 노출) -->
+        <div id="floating-draw-tools-row" class="floating-controls-row draw-row" style="display: none;">
+          <!-- 필기 모드 온 시 캔버스에서 직접 컬러를 변경하는 미니 팔레트 추가 -->
+          <div id="float-color-palette" class="color-palette" style="display: none; gap: 6px; align-items: center; background-color: var(--bg-tertiary); border: 1px solid var(--border-color); padding: 4px 8px; border-radius: 20px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);">
+            <button class="float-color-btn active" data-color="auto" title="기본 대비색" style="background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red); width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border-color); cursor: pointer;"></button>
+            <button class="float-color-btn" data-color="#ff4757" title="빨간색" style="background-color: #ff4757; width: 22px; height: 22px; border-radius: 50%; border: none; cursor: pointer;"></button>
+            <button class="float-color-btn" data-color="#2ed573" title="초록색" style="background-color: #2ed573; width: 22px; height: 22px; border-radius: 50%; border: none; cursor: pointer;"></button>
+            <button class="float-color-btn" data-color="#1e90ff" title="파란색" style="background-color: #1e90ff; width: 22px; height: 22px; border-radius: 50%; border: none; cursor: pointer;"></button>
+            <button class="float-color-btn" data-color="#ffa502" title="노란색" style="background-color: #ffa502; width: 22px; height: 22px; border-radius: 50%; border: none; cursor: pointer;"></button>
+          </div>
+          <button id="float-btn-eraser" class="btn-control float-eraser-btn" title="지우개 모드" style="display: none; justify-content: center; align-items: center; height: 38px; padding: 0 12px; font-size: 0.8rem; font-weight: bold; border-radius: var(--border-radius-sm);">지우개</button>
+          <button id="float-btn-clear" class="btn btn-reset-small float-clear-btn" title="모든 필기 지우기" style="display: none; height: 38px; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold; padding: 0 12px; border-radius: var(--border-radius-sm);">모든 필기 지우기</button>
+        </div>
       </div>
 
       <!-- 상단 액성 / 반응 단계 간편 상태바 (사이드바 접힘 시 정보 획득 지원) - 단계 정보는 제거하고 정보 바만 유지 -->

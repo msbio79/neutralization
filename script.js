@@ -33,6 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const floatBtnDrawToggle = document.getElementById('float-btn-draw-toggle');
   const floatBtnEraser = document.getElementById('float-btn-eraser');
   const floatBtnClear = document.getElementById('float-btn-clear');
+  const floatingDrawToolsRow = document.getElementById('floating-draw-tools-row');
   
   // 플로팅 정보 바
   const floatingInfoBar = document.getElementById('floating-info-bar');
@@ -88,6 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
      상태 관리 변수 (State Variables)
      ========================================== */
   let theme = 'dark';
+  let lastTouchTime = 0; // prevent duplicate click/mouse events on touch devices (iPad)
   let currentAcid = 'HCl';
   let currentBase = 'NaOH';
   let isPlaying = true; // 움직임 멈춤/재생 제어용 (기본값: 움직임 활성 상태)
@@ -956,6 +958,13 @@ document.addEventListener('DOMContentLoaded', () => {
       
       if (btnModeDraw) btnModeDraw.classList.remove('active');
     }
+    
+    // 필기 도구 세부 제어 행 (draw-row)의 표시 여부 토글
+    const showDrawRow = isDrawingMode || isEraserMode;
+    if (floatingDrawToolsRow) {
+      floatingDrawToolsRow.style.display = showDrawRow ? 'flex' : 'none';
+    }
+    
     updateClearButtonsState();
   };
 
@@ -1434,17 +1443,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 마우스 이벤트 리스너 바인딩
   canvas.addEventListener('mousedown', (e) => {
+    if (Date.now() - lastTouchTime < 500) return;
     // 0: 좌클릭, 1: 휠클릭, 2: 우클릭
     const isSecondary = e.button === 2 || e.button === 1;
     handleStart(e.clientX, e.clientY, isSecondary);
   });
   
   canvas.addEventListener('mousemove', (e) => {
+    if (Date.now() - lastTouchTime < 500) return;
     handleMove(e.clientX, e.clientY);
   });
   
-  canvas.addEventListener('mouseup', handleEnd);
-  canvas.addEventListener('mouseleave', handleEnd);
+  canvas.addEventListener('mouseup', (e) => {
+    if (Date.now() - lastTouchTime < 500) return;
+    handleEnd();
+  });
+  
+  canvas.addEventListener('mouseleave', (e) => {
+    if (Date.now() - lastTouchTime < 500) return;
+    handleEnd();
+  });
   
   // 컨텍스트 메뉴 차단 (우클릭 드래그 시 팝업 뜨는 방지)
   canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -1483,6 +1501,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 모바일 터치 이벤트 리스너 바인딩
   canvas.addEventListener('touchstart', (e) => {
+    lastTouchTime = Date.now();
     if (e.touches.length === 1) {
       const touch = e.touches[0];
       handleStart(touch.clientX, touch.clientY);
@@ -1506,12 +1525,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }, { passive: true });
 
   canvas.addEventListener('touchmove', (e) => {
-    if (e.touches.length === 1 && !isDragging && isDrawingMode) {
-      // 드로잉 또는 지우기
-      const touch = e.touches[0];
-      handleMove(touch.clientX, touch.clientY);
-    } else if (e.touches.length === 1 && isDragging) {
-      // 관찰 모드 이동
+    lastTouchTime = Date.now();
+    if (e.touches.length === 1) {
+      e.preventDefault(); // 스크롤 방지
       const touch = e.touches[0];
       handleMove(touch.clientX, touch.clientY);
     } else if (e.touches.length === 2) {
@@ -1545,6 +1561,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }, { passive: false });
 
   canvas.addEventListener('touchend', (e) => {
+    lastTouchTime = Date.now();
     handleEnd();
     if (e.touches.length < 2) {
       initialTouchDist = 0;
