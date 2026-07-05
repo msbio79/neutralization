@@ -1620,7 +1620,6 @@ document.addEventListener('DOMContentLoaded', () => {
     sidebar.classList.add('collapsed');
     sidebarOpenBtn.style.display = 'flex';
     floatingSimControls.style.display = 'flex';
-    floatingInfoBar.style.display = 'flex';
     
     // 사이드바 접히면 리사이징을 약간 시간차 두어 수행 (트랜지션 애니메이션 완료 대기)
     setTimeout(() => resizeCanvas(), 300);
@@ -1630,7 +1629,6 @@ document.addEventListener('DOMContentLoaded', () => {
     sidebar.classList.remove('collapsed');
     sidebarOpenBtn.style.display = 'none';
     floatingSimControls.style.display = 'none';
-    floatingInfoBar.style.display = 'none';
     
     setTimeout(() => resizeCanvas(), 300);
   };
